@@ -67,6 +67,7 @@ details.card>summary{cursor:pointer;font-weight:600;color:var(--gold2)}
 .paper .sig div{border-top:1px solid #111;padding-top:4px}
 .paper .ft{margin-top:14px;font-size:10px;color:#555;text-align:center}
 @media (max-width:520px){.paper .two{grid-template-columns:1fr}}
+.paper.pdfmode .two{grid-template-columns:1fr 1fr!important}
 @page{size:A4;margin:12mm}@media print{:root{color-scheme:light}html,body{background:#fff!important}main{max-width:none;padding:0}.paper{border:0!important;box-shadow:none!important;padding:0;font-size:12px}.paper .two{grid-template-columns:1fr 1fr!important}.paper th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.logo{filter:invert(1)}:root{--tx:#000;--mut:#555;--bd:#ccc;--ac:#000;--gold2:#000}body{background:#fff;color:#000}.noprint{display:none!important}.card{border:0;background:#fff;box-shadow:none}h1{color:#000;background:none}}
 </style>
 </head>
@@ -139,7 +140,7 @@ details.card>summary{cursor:pointer;font-weight:600;color:var(--gold2)}
   <div><label>SIP/EIS pekerja (RM)</label><input data-cf="eis" data-num="1" type="number" inputmode="decimal"></div>
   <div><label>SIP/EIS majikan (RM)</label><input data-cf="eisE" data-num="1" type="number" inputmode="decimal"></div>
  </div><div class="st">KWSP dikira dari gaji kasar dan dibundarkan ke atas. Kosongkan peratus jika tiada caruman. Amaun PERKESO dan SIP ikut jadual rasmi PERKESO.</div></details>
- <div class="row noprint"><button class="p" onclick="window.print()">Cetak / Simpan PDF</button><span class="mut">Pilih "Save as PDF" untuk simpan.</span></div>
+ <div class="row noprint"><button class="p" id="pdfbtn">Simpan / Kongsi PDF</button><button id="prbtn">Cetak</button><span class="mut" id="pdfmsg"></span></div>
  <div class="card paper" id="slip"></div>
  <div class="card noprint"><label for="nn">Urus pekerja</label><div class="row"><input id="nn" placeholder="Nama pekerja baru" maxlength="30" style="flex:1"><button class="p" id="addst">Tambah</button></div><div class="row" style="margin-top:8px"><button id="delst">Padam</button></div></div>
  </section>
@@ -317,6 +318,34 @@ document.querySelectorAll("[data-cf]").forEach(el=>el.addEventListener("input",(
 $("mon").addEventListener("change",e=>{if(e.target.value){month=e.target.value;$("dt").value=month+"-01";load().then(fillInputs)}});
 $("dt").addEventListener("change",()=>{const m=$("dt").value.slice(0,7);if(m&&m!==month){month=m;$("mon").value=m;load().then(fillInputs)}else fillInputs()});
 
+function loadJs(src){return new Promise((ok,no)=>{const x=document.createElement("script");x.src=src;x.onload=ok;x.onerror=()=>no(new Error(src));document.head.appendChild(x)})}
+let pdfBusy=false;
+async function makePdf(){
+ if(pdfBusy)return;pdfBusy=true;const msg=$("pdfmsg");msg.textContent="Menjana PDF…";
+ let box=null;
+ try{
+  if(!window.html2canvas)await loadJs("lib/html2canvas.min.js");
+  if(!window.jspdf)await loadJs("lib/jspdf.umd.min.js");
+  box=document.createElement("div");box.style.cssText="position:fixed;left:-10000px;top:0;width:794px;background:#fff";
+  const cl=$("slip").cloneNode(true);cl.removeAttribute("id");cl.classList.add("pdfmode");cl.style.cssText="margin:0;border-radius:0;box-shadow:none;padding:48px 44px;font-size:13px";cl.style.setProperty("border","0","important");
+  const li=cl.querySelector(".hd img");if(li){const im=$("logo");const c2=document.createElement("canvas");c2.width=im.naturalWidth;c2.height=im.naturalHeight;const x2=c2.getContext("2d");x2.drawImage(im,0,0);x2.globalCompositeOperation="source-in";x2.fillStyle="#111";x2.fillRect(0,0,c2.width,c2.height);li.src=c2.toDataURL("image/png");li.style.filter="none";await new Promise(r=>{if(li.complete)r();else li.onload=r})}
+  box.appendChild(cl);document.body.appendChild(box);
+  const cv=await html2canvas(cl,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+  const pw=210,ph=297;let w=pw,h=cv.height*w/cv.width;if(h>ph){h=ph;w=cv.width*h/cv.height}
+  doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",(pw-w)/2,0,w,h);
+  const mm=month.split("-"),fn=("Slip-Gaji-"+who+"-"+MS[mm[1]-1]+"-"+mm[0]).replace(/[^A-Za-z0-9-]+/g,"-")+".pdf";
+  const blob=doc.output("blob");const file=new File([blob],fn,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   try{await navigator.share({files:[file],title:fn});msg.textContent="";}
+   catch(e){if(e&&e.name==="AbortError")msg.textContent="";else{dl(blob,fn);msg.textContent="PDF dimuat turun."}}
+  }else{dl(blob,fn);msg.textContent="PDF dimuat turun: "+fn}
+ }catch(e){msg.textContent="Gagal menjana PDF. Pastikan ada internet kali pertama, kemudian cuba lagi."}
+ finally{if(box)box.remove();pdfBusy=false}
+}
+function dl(blob,fn){const u=URL.createObjectURL(blob);const a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+$("pdfbtn").addEventListener("click",makePdf);
+$("prbtn").addEventListener("click",()=>{try{window.print()}catch(e){}});
 (async function init(){
   $("dt").value=today();month=today().slice(0,7);$("mon").value=month;$("yr").value=month.slice(0,4);$("yr").addEventListener("change",loadYear);fillInputs();
   try{
