@@ -44,7 +44,30 @@ input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px rgba(212,17
 .st{font-size:12px;color:var(--mut);margin-top:6px}
 .slip td{text-align:left}.slip td:last-child{text-align:right}
 .hide{display:none}
-@media print{.logo{filter:invert(1)}:root{--tx:#000;--mut:#555;--bd:#ccc;--ac:#000;--gold2:#000}body{background:#fff;color:#000}.noprint{display:none!important}.card{border:0;background:#fff;box-shadow:none}h1{color:#000;background:none}}
+details.card>summary{cursor:pointer;font-weight:600;color:var(--gold2)}
+.paper{background:#fff!important;color:#111;border:1px solid #ddd!important;border-radius:6px;padding:22px 20px;font:13px/1.4 Arial,Helvetica,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.paper .hd{display:flex;gap:14px;align-items:center;border-bottom:2px solid #111;padding-bottom:10px}
+.paper .hd img{height:52px;width:auto;filter:invert(1)}
+.paper .co{flex:1}.paper .co b{font-size:16px;letter-spacing:.04em}
+.paper .co div{font-size:11px;color:#444}
+.paper .ttl{text-align:center;margin:12px 0 10px;font-weight:700;font-size:15px;letter-spacing:.12em}
+.paper .ttl span{display:block;font-weight:400;font-size:12px;letter-spacing:0;color:#333}
+.paper table{font-size:12px;color:#111}
+.paper td,.paper th{border:1px solid #999;padding:5px 7px;white-space:normal;color:#111}
+.paper th{background:#eee;font-weight:700;font-size:11px;text-transform:uppercase;text-align:left;color:#111}
+.paper .info td{border:0;padding:2px 4px;text-align:left}.paper .info td.k{color:#444;width:30%}
+.paper .info{margin-bottom:10px}
+.paper .two{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.paper .two table{height:100%}
+.paper .r{text-align:right}
+.paper .tot td{font-weight:700;background:#f4f4f4}
+.paper .net{margin-top:10px;border:2px solid #111;padding:8px 10px;display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.paper .er{margin-top:10px}
+.paper .sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:38px;font-size:11px}
+.paper .sig div{border-top:1px solid #111;padding-top:4px}
+.paper .ft{margin-top:14px;font-size:10px;color:#555;text-align:center}
+@media (max-width:520px){.paper .two{grid-template-columns:1fr}}
+@page{size:A4;margin:12mm}@media print{:root{color-scheme:light}html,body{background:#fff!important}main{max-width:none;padding:0}.paper{border:0!important;box-shadow:none!important;padding:0;font-size:12px}.paper .two{grid-template-columns:1fr 1fr!important}.paper th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.logo{filter:invert(1)}:root{--tx:#000;--mut:#555;--bd:#ccc;--ac:#000;--gold2:#000}body{background:#fff;color:#000}.noprint{display:none!important}.card{border:0;background:#fff;box-shadow:none}h1{color:#000;background:none}}
 </style>
 </head>
 <body>
@@ -92,10 +115,34 @@ input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px rgba(212,17
   <div class="st">Komisen produk tetap: Clay RM5, Hairspray RM5, Hairpowder RM3 seunit. Sasaran dan bonus sama untuk semua pekerja.</div>
  </div>
  <div class="card noprint"><label>Advance bulan ini</label><div class="row"><input id="adv_d" type="date" style="flex:1;min-width:130px"><input id="adv_a" type="number" inputmode="decimal" placeholder="RM" style="flex:1;min-width:90px"><button class="p" id="advadd">Tambah advance</button></div><div class="wrap" style="margin-top:8px"><table id="advt"></table></div></div>
- <div class="card" id="slip"></div>
- <div class="card noprint"><label for="nn">Urus pekerja</label><div class="row"><input id="nn" placeholder="Nama pekerja baru" maxlength="30" style="flex:1"><button class="p" id="addst">Tambah</button></div><div class="row" style="margin-top:8px"><button id="delst">Padam</button></div></div>
+ <details class="card noprint"><summary>Maklumat syarikat (untuk slip rasmi)</summary><div class="g2" style="margin-top:10px">
+  <div style="grid-column:1/-1"><label>Nama syarikat</label><input data-co="name" placeholder="Pablo Barbershop"></div>
+  <div><label>No. pendaftaran SSM</label><input data-co="ssm"></div>
+  <div><label>No. telefon</label><input data-co="tel" inputmode="tel"></div>
+  <div style="grid-column:1/-1"><label>Alamat</label><textarea data-co="addr" rows="2"></textarea></div>
+ </div></details>
+ <details class="card noprint" id="sdet"><summary>Maklumat pekerja &amp; caruman: <span id="sdetn"></span></summary><div class="g2" style="margin-top:10px">
+  <div><label>No. Kad Pengenalan</label><input data-cf="ic"></div>
+  <div><label>Jawatan</label><input data-cf="pos" placeholder="Barber"></div>
+  <div><label>No. pekerja</label><input data-cf="eno"></div>
+  <div><label>Tarikh mula kerja</label><input data-cf="start" type="date"></div>
+  <div><label>Nama bank</label><input data-cf="bank"></div>
+  <div><label>No. akaun bank</label><input data-cf="acct" inputmode="numeric"></div>
+  <div><label>No. KWSP</label><input data-cf="kwspno" inputmode="numeric"></div>
+  <div><label>No. PERKESO</label><input data-cf="socsono"></div>
+  <div><label>Gaji pokok (RM)</label><input data-cf="basic" data-num="1" type="number" inputmode="decimal"></div>
+  <div><label>PCB / cukai (RM)</label><input data-cf="pcb" data-num="1" type="number" inputmode="decimal"></div>
+  <div><label>KWSP pekerja (%)</label><input data-cf="kwsp" data-num="1" type="number" inputmode="decimal" placeholder="11"></div>
+  <div><label>KWSP majikan (%)</label><input data-cf="kwspE" data-num="1" type="number" inputmode="decimal" placeholder="13"></div>
+  <div><label>PERKESO pekerja (RM)</label><input data-cf="socso" data-num="1" type="number" inputmode="decimal"></div>
+  <div><label>PERKESO majikan (RM)</label><input data-cf="socsoE" data-num="1" type="number" inputmode="decimal"></div>
+  <div><label>SIP/EIS pekerja (RM)</label><input data-cf="eis" data-num="1" type="number" inputmode="decimal"></div>
+  <div><label>SIP/EIS majikan (RM)</label><input data-cf="eisE" data-num="1" type="number" inputmode="decimal"></div>
+ </div><div class="st">KWSP dikira dari gaji kasar dan dibundarkan ke atas. Kosongkan peratus jika tiada caruman. Amaun PERKESO dan SIP ikut jadual rasmi PERKESO.</div></details>
  <div class="row noprint"><button class="p" onclick="window.print()">Cetak / Simpan PDF</button><span class="mut">Pilih "Save as PDF" untuk simpan.</span></div>
-</section>
+ <div class="card paper" id="slip"></div>
+ <div class="card noprint"><label for="nn">Urus pekerja</label><div class="row"><input id="nn" placeholder="Nama pekerja baru" maxlength="30" style="flex:1"><button class="p" id="addst">Tambah</button></div><div class="row" style="margin-top:8px"><button id="delst">Padam</button></div></div>
+ </section>
 <section id="y" class="hide">
  <div class="card"><label for="yr">Tahun</label><input id="yr" type="number" inputmode="numeric" min="2000" max="2100"><div class="st" id="yst"></div></div>
  <div class="card"><div class="mut">Jumlah jualan setahun</div><div class="big" id="ygt"></div></div>
@@ -129,18 +176,21 @@ async function load(){
   loaded=false;status("Memuatkan…");
   try{
     const s=await sGet("sales/"+month);sales=(s&&s.days)||{};over=(s&&s.over)||{};adv=(s&&s.adv)||{};padj=(s&&s.padj)||{};
-    if(!cfgLoaded){const c=await sGet("config/staff");if(c){if(c.bonus)bon=Object.assign(bon,c.bonus);if(Array.isArray(c.names)&&c.names.length)STAFF=c.names.slice();STAFF.forEach(n=>{cfg[n]=Object.assign({basic:0,comm:0,allow:0,ded:0},(c.staff&&c.staff[n])||{})});if(!STAFF.includes(who))who=STAFF[0]}cfgLoaded=true}
+    if(!cfgLoaded){const c=await sGet("config/staff");if(c){if(c.bonus)bon=Object.assign(bon,c.bonus);if(c.co)co=Object.assign(co,c.co);if(Array.isArray(c.names)&&c.names.length)STAFF=c.names.slice();STAFF.forEach(n=>{cfg[n]=Object.assign({basic:0,comm:0,allow:0,ded:0},(c.staff&&c.staff[n])||{})});if(!STAFF.includes(who))who=STAFF[0]}cfgLoaded=true}
     loaded=true;status(mode==="db"?"Data disimpan dalam talian":"Data disimpan pada peranti ini sahaja");
   }catch(e){status("Gagal memuatkan data. Cuba buka semula halaman.")}
   render();
 }
 let cfgLoaded=false;
 async function saveSales(){if(!loaded)return;try{await sSet("sales/"+month,{days:sales,over:over,adv:adv,padj:padj});status("Disimpan")}catch(e){status("Gagal menyimpan")}}
-async function saveCfg(){if(!loaded)return;try{await sSet("config/staff",{staff:cfg,names:STAFF,bonus:bon})}catch(e){status("Gagal menyimpan tetapan")}}
+async function saveCfg(){if(!loaded)return;try{await sSet("config/staff",{staff:cfg,names:STAFF,bonus:bon,co:co})}catch(e){status("Gagal menyimpan tetapan")}}
 
 function days(){return Object.keys(sales).filter(d=>d.startsWith(month)).sort()}
 function total(n){return days().reduce((a,d)=>a+(Number(sales[d][n])||0),0)}
-let over={},adv={},padj={};
+let over={},adv={},padj={};let co={name:"Pablo Barbershop",ssm:"",tel:"",addr:""};
+function calc(c,sl,hd,u,av){const N=v=>Number(v)||0;const basic=N(c.basic),com=sl*N(c.comm)/100,pi=PR.map(([k,l])=>({l:l,n:N(u[k]),a:N(u[k])*rates[k]})),pc=pi.reduce((a,x)=>a+x.a,0),allow=N(c.allow),bn=(N(bon.target)>0&&hd>=N(bon.target))?N(bon.amt):0;
+ const gross=basic+com+pc+allow+bn,kwsp=N(c.kwsp)>0?Math.ceil(gross*N(c.kwsp)/100):0,kwspE=N(c.kwspE)>0?Math.ceil(gross*N(c.kwspE)/100):0;
+ const totDed=kwsp+N(c.socso)+N(c.eis)+N(c.pcb)+N(c.ded)+av;return{basic,com,pi,pc,allow,bn,gross,kwsp,kwspE,socso:N(c.socso),eis:N(c.eis),pcb:N(c.pcb),ded:N(c.ded),av,totDed,net:gross-totDed,socsoE:N(c.socsoE),eisE:N(c.eisE)}}
 function advOf(n){return (adv[n]||[]).reduce((a,x)=>a+(Number(x.a)||0),0)}
 function hasOver(n){return over[n]!==undefined&&over[n]!==null&&over[n]!==""}
 function salesOf(n){return hasOver(n)?Number(over[n])||0:total(n)}
@@ -170,7 +220,7 @@ function renderYear(){
  let a="<thead><tr><th>Bulan</th>"+STAFF.map(s=>"<th>"+esc(s)+"</th>").join("")+"<th>Jumlah</th></tr></thead><tbody>";
  ydata.forEach((dd,i)=>{const ov=yover[i]||{},av=yadv[i]||{},pj=ypadj[i]||{};const act=Object.keys(dd).length>0||Object.keys(ov).length>0||Object.keys(av).length>0||Object.keys(pj).length>0;let row=0,cells="";
   STAFF.forEach(s=>{const m=mstat(dd,s),c=cfg[s]||{};if(ov[s]!==undefined&&ov[s]!==null&&ov[s]!=="")m.t=Number(ov[s])||0;PR.forEach(([k])=>{m.u[k]=Math.max(0,(m.u[k]||0)+(Number((pj[s]||{})[k])||0))});tot[s]+=m.t;hd[s]+=m.h;row+=m.t;cells+="<td>"+m.t.toFixed(2)+"</td>";
-   if(act){const b=Number(bon.target)>0&&m.h>=Number(bon.target)?(Number(bon.amt)||0):0;if(b)bc[s]++;const pc=PR.reduce((x,[k])=>x+(m.u[k]||0)*(Number(rates[k])||0),0);net[s]+=m.t*(Number(c.comm)||0)/100+pc+(Number(c.allow)||0)+b-(Number(c.ded)||0)-(av[s]||[]).reduce((x,y)=>x+(Number(y.a)||0),0)}});
+   if(act){const b=Number(bon.target)>0&&m.h>=Number(bon.target)?(Number(bon.amt)||0):0;if(b)bc[s]++;net[s]+=calc(c,m.t,m.h,m.u,(av[s]||[]).reduce((x,y)=>x+(Number(y.a)||0),0)).net}});
   gt+=row;a+="<tr><td>"+MS[i]+"</td>"+cells+"<td><b>"+row.toFixed(2)+"</b></td></tr>"});
  a+="</tbody><tfoot><tr><td>Jumlah</td>"+STAFF.map(s=>"<td>"+tot[s].toFixed(2)+"</td>").join("")+"<td>"+gt.toFixed(2)+"</td></tr></tfoot>";
  $("yt").innerHTML=a;$("ygt").textContent=rm(gt);
@@ -200,21 +250,35 @@ function render(){
   $("msnote").textContent=hasOver(who)?"Guna angka manual. Jumlah dari jualan harian: "+rm(total(who))+". Kosongkan untuk guna jumlah harian.":"Kosong = guna jumlah jualan harian ("+rm(total(who))+").";
   [["target","b_target"],["amt","b_amt"]].forEach(([k,id])=>{if(document.activeElement!==$(id))$(id).value=bon[k]||""});
   $("pcount").innerHTML=PR.map(([k,l])=>{const u=units(who,k);return "<div class='row' style='justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)'><span><b>"+l+"</b> <span class='mut'>RM"+rates[k]+"/unit</span></span><span class='row' style='gap:6px;flex-wrap:nowrap'><button data-pm='"+k+"' aria-label='Kurang "+l+"' style='width:44px'>−</button><b style='min-width:34px;text-align:center'>"+u+"</b><button class='p' data-pp2='"+k+"' aria-label='Tambah "+l+"' style='width:44px'>+</button><span style='min-width:78px;text-align:right'>"+rm(u*rates[k])+"</span></span></div>"}).join("");
-  const sl=salesOf(who),hd=heads(who),bn=bonusOf(who),pc=prodCom(who),com=sl*(Number(c.comm)||0)/100,gross=com+pc+(Number(c.allow)||0)+bn,av=advOf(who),net=gross-(Number(c.ded)||0)-av;
+  const sl=salesOf(who),hd=heads(who),av=advOf(who),uu={};PR.forEach(([k])=>uu[k]=units(who,k));const P=calc(c,sl,hd,uu,av);
   const al=adv[who]||[];$("advt").innerHTML=al.length?"<tbody>"+al.map((x,i)=>"<tr><td>"+x.d.slice(8)+"/"+x.d.slice(5,7)+"</td><td>"+rm(x.a)+"</td><td><button class='x' data-adel='"+i+"'>"+(armed==="a"+i?"Pasti?":"Padam")+"</button></td></tr>").join("")+"</tbody><tfoot><tr><td>Jumlah</td><td>"+rm(advOf(who))+"</td><td></td></tr></tfoot>":"<tbody><tr><td class='mut'>Tiada advance untuk "+esc(who)+" bulan ini.</td></tr></tbody>";
   if(!$("adv_d").value||$("adv_d").value.slice(0,7)!==month)$("adv_d").value=(today().slice(0,7)===month?today():month+"-01");
   const mm=month.split("-");
-  $("slip").innerHTML="<img class='logo' style='height:44px;margin:0 0 8px' alt='Pablo Barbershop' src='"+$("logo").src+"'><div class='big'>Slip Gaji</div><div class='mut'>"+MS[mm[1]-1]+" "+mm[0]+"</div><div style='margin:8px 0'><b>"+esc(who)+"</b></div>"+
-   "<table class='slip'><tbody>"+
-   
-   "<tr><td>Jualan bulan ini</td><td>"+rm(sl)+"</td></tr>"+
-   "<tr><td>Komisen ("+(Number(c.comm)||0)+"%)</td><td>"+rm(com)+"</td></tr>"+
-   PR.map(([k,l])=>"<tr><td>"+l+" ("+units(who,k)+" x "+rm(rates[k])+")</td><td>"+rm(units(who,k)*(Number(rates[k])||0))+"</td></tr>").join("")+
-   "<tr><td>Elaun</td><td>"+rm(c.allow)+"</td></tr>"+
-   "<tr><td>Bonus ("+hd+" / "+(Number(bon.target)||0)+" kepala)</td><td>"+rm(bn)+"</td></tr>"+
-   "<tr><td>Gaji kasar</td><td>"+rm(gross)+"</td></tr>"+
-   "<tr><td>Potongan</td><td>- "+rm(c.ded)+"</td></tr>"+(adv[who]||[]).map(x=>"<tr><td>Advance ("+x.d.slice(8)+"/"+x.d.slice(5,7)+")</td><td>- "+rm(x.a)+"</td></tr>").join("")+((adv[who]||[]).length>1?"<tr><td>Jumlah advance</td><td>- "+rm(av)+"</td></tr>":"")+"</tbody>"+
-   "<tfoot><tr><td>Gaji bersih</td><td>"+rm(net)+"</td></tr></tfoot></table>";
+  document.querySelectorAll("[data-co]").forEach(el=>{if(document.activeElement!==el)el.value=co[el.dataset.co]||""});
+  document.querySelectorAll("[data-cf]").forEach(el=>{if(document.activeElement!==el)el.value=c[el.dataset.cf]??""});$("sdetn").textContent=who;
+  const ld=new Date(+mm[0],+mm[1],0).getDate(),per="01/"+mm[1]+"/"+mm[0]+" – "+ld+"/"+mm[1]+"/"+mm[0];
+  const fd=d=>d?d.slice(8)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"-",v=x=>x?esc(x):"-";
+  const r2=(l,a)=>"<tr><td>"+l+"</td><td class='r'>"+(Number(a)||0).toFixed(2)+"</td></tr>";
+  const E=[];if(P.basic)E.push(r2("Gaji Pokok / Basic Salary",P.basic));E.push(r2("Komisen Jualan / Sales Commission ("+(Number(c.comm)||0)+"% x RM "+sl.toFixed(2)+")",P.com));
+  P.pi.forEach(x=>{if(x.n)E.push(r2("Komisen "+x.l+" / Product Commission ("+x.n+" x RM"+rates[PR.find(p=>p[1]===x.l)[0]]+")",x.a))});
+  if(P.allow)E.push(r2("Elaun / Allowance",P.allow));if(P.bn)E.push(r2("Bonus Sasaran / Target Bonus ("+hd+" pelanggan)",P.bn));
+  const D=[];if(P.kwsp)D.push(r2("KWSP / EPF ("+(Number(c.kwsp)||0)+"%)",P.kwsp));if(P.socso)D.push(r2("PERKESO / SOCSO",P.socso));if(P.eis)D.push(r2("SIP / EIS",P.eis));if(P.pcb)D.push(r2("PCB / Income Tax",P.pcb));
+  (adv[who]||[]).forEach(x=>D.push(r2("Pendahuluan Gaji / Salary Advance ("+fd(x.d)+")",x.a)));if(P.ded)D.push(r2("Potongan Lain / Other Deductions",P.ded));
+  const n=Math.max(E.length,D.length,1);while(E.length<n)E.push("<tr><td>&nbsp;</td><td></td></tr>");while(D.length<n)D.push("<tr><td>&nbsp;</td><td></td></tr>");
+  const ER=(P.kwspE||P.socsoE||P.eisE)?"<table class='er'><thead><tr><th colspan='2'>Caruman Majikan / Employer Contributions</th></tr></thead><tbody>"+(P.kwspE?r2("KWSP / EPF ("+(Number(c.kwspE)||0)+"%)",P.kwspE):"")+(P.socsoE?r2("PERKESO / SOCSO",P.socsoE):"")+(P.eisE?r2("SIP / EIS",P.eisE):"")+"</tbody></table>":"";
+  const ad=esc(co.addr||"").replace(/\n/g,"<br>");
+  $("slip").innerHTML="<div class='hd'><img alt='Pablo Barbershop' src='"+$("logo").src+"'><div class='co'><b>"+esc((co.name||"Pablo Barbershop").toUpperCase())+"</b>"+(co.ssm?" <span style='font-size:11px'>("+esc(co.ssm)+")</span>":"")+(ad?"<div>"+ad+"</div>":"")+(co.tel?"<div>Tel: "+esc(co.tel)+"</div>":"")+"</div></div>"+
+   "<div class='ttl'>SLIP GAJI / PAYSLIP<span>Bulan / Month: "+MS[mm[1]-1]+" "+mm[0]+"</span></div>"+
+   "<table class='info'><tbody><tr><td class='k'>Nama / Name</td><td><b>"+esc(who.toUpperCase())+"</b></td><td class='k'>No. Pekerja / Emp. No.</td><td>"+v(c.eno)+"</td></tr>"+
+   "<tr><td class='k'>No. K/P / IC No.</td><td>"+v(c.ic)+"</td><td class='k'>Tempoh / Period</td><td>"+per+"</td></tr>"+
+   "<tr><td class='k'>Jawatan / Position</td><td>"+v(c.pos)+"</td><td class='k'>Tarikh Mula / Join Date</td><td>"+fd(c.start)+"</td></tr>"+
+   "<tr><td class='k'>No. KWSP / EPF No.</td><td>"+v(c.kwspno)+"</td><td class='k'>Bank</td><td>"+v(c.bank)+"</td></tr>"+
+   "<tr><td class='k'>No. PERKESO / SOCSO No.</td><td>"+v(c.socsono)+"</td><td class='k'>No. Akaun / Account No.</td><td>"+v(c.acct)+"</td></tr></tbody></table>"+
+   "<div class='two'><table><thead><tr><th>Pendapatan / Earnings</th><th class='r'>RM</th></tr></thead><tbody>"+E.join("")+"</tbody><tfoot><tr class='tot'><td>Jumlah Pendapatan / Gross Pay</td><td class='r'>"+P.gross.toFixed(2)+"</td></tr></tfoot></table>"+
+   "<table><thead><tr><th>Potongan / Deductions</th><th class='r'>RM</th></tr></thead><tbody>"+D.join("")+"</tbody><tfoot><tr class='tot'><td>Jumlah Potongan / Total Deductions</td><td class='r'>"+P.totDed.toFixed(2)+"</td></tr></tfoot></table></div>"+
+   "<div class='net'><span>GAJI BERSIH / NET PAY</span><span>"+rm(P.net)+"</span></div>"+ER+
+   "<div class='sig'><div>Disediakan oleh / Prepared by<br>"+esc(co.name||"Pablo Barbershop")+"</div><div>Diterima oleh / Received by<br>"+esc(who)+"</div></div>"+
+   "<div class='ft'>Slip ini dijana oleh komputer. / This is a computer-generated payslip.</div>";
 }
 
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -247,6 +311,8 @@ function doSave(d){
 }
 [["target","b_target"],["amt","b_amt"]].forEach(([k,id])=>$(id).addEventListener("input",e=>{bon[k]=Number(e.target.value)||0;saveCfg();render()}));
 $("c_msale").addEventListener("input",e=>{const v=e.target.value;if(v==="")delete over[who];else over[who]=Number(v)||0;saveSales();render()});
+document.querySelectorAll("[data-co]").forEach(el=>el.addEventListener("input",()=>{co[el.dataset.co]=el.value.slice(0,200);saveCfg();render()}));
+document.querySelectorAll("[data-cf]").forEach(el=>el.addEventListener("input",()=>{const k=el.dataset.cf;cfg[who][k]=el.dataset.num?(el.value===""?"":Number(el.value)||0):el.value.slice(0,80);saveCfg();render()}));
 ["comm","allow","ded"].forEach(k=>$("c_"+k).addEventListener("input",e=>{cfg[who][k]=Number(e.target.value)||0;saveCfg();render()}));
 $("mon").addEventListener("change",e=>{if(e.target.value){month=e.target.value;$("dt").value=month+"-01";load().then(fillInputs)}});
 $("dt").addEventListener("change",()=>{const m=$("dt").value.slice(0,7);if(m&&m!==month){month=m;$("mon").value=m;load().then(fillInputs)}else fillInputs()});
