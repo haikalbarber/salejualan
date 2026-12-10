@@ -74,6 +74,7 @@ input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px rgba(212,17
  <div class="card noprint">
   <div class="g2">
    
+   <div style="grid-column:1/-1"><label>Jualan bulanan (RM) – isi untuk ubah sendiri</label><input id="c_msale" type="number" inputmode="decimal"><div class="st" id="msnote"></div></div>
    <div><label>Komisen (% jualan)</label><input id="c_comm" type="number" inputmode="decimal"></div>
    <div><label>Elaun (RM)</label><input id="c_allow" type="number" inputmode="decimal"></div>
    <div><label>Potongan (RM)</label><input id="c_ded" type="number" inputmode="decimal"></div>
@@ -118,18 +119,21 @@ function status(t){$("st").textContent=t}
 async function load(){
   loaded=false;status("Memuatkan…");
   try{
-    const s=await sGet("sales/"+month);sales=(s&&s.days)||{};
+    const s=await sGet("sales/"+month);sales=(s&&s.days)||{};over=(s&&s.over)||{};
     if(!cfgLoaded){const c=await sGet("config/staff");if(c){if(c.bonus)bon=Object.assign(bon,c.bonus);if(c.rates)rates=Object.assign(rates,c.rates);if(Array.isArray(c.names)&&c.names.length)STAFF=c.names.slice();STAFF.forEach(n=>{cfg[n]=Object.assign({basic:0,comm:0,allow:0,ded:0},(c.staff&&c.staff[n])||{})});if(!STAFF.includes(who))who=STAFF[0]}cfgLoaded=true}
     loaded=true;status(mode==="db"?"Data disimpan dalam talian":"Data disimpan pada peranti ini sahaja");
   }catch(e){status("Gagal memuatkan data. Cuba buka semula halaman.")}
   render();
 }
 let cfgLoaded=false;
-async function saveSales(){if(!loaded)return;try{await sSet("sales/"+month,{days:sales});status("Disimpan")}catch(e){status("Gagal menyimpan")}}
+async function saveSales(){if(!loaded)return;try{await sSet("sales/"+month,{days:sales,over:over});status("Disimpan")}catch(e){status("Gagal menyimpan")}}
 async function saveCfg(){if(!loaded)return;try{await sSet("config/staff",{staff:cfg,names:STAFF,bonus:bon,rates:rates})}catch(e){status("Gagal menyimpan tetapan")}}
 
 function days(){return Object.keys(sales).filter(d=>d.startsWith(month)).sort()}
 function total(n){return days().reduce((a,d)=>a+(Number(sales[d][n])||0),0)}
+let over={};
+function hasOver(n){return over[n]!==undefined&&over[n]!==null&&over[n]!==""}
+function salesOf(n){return hasOver(n)?Number(over[n])||0:total(n)}
 function heads(n){return days().reduce((a,d)=>a+(Number((sales[d]._k||{})[n])||0),0)}
 function bonusOf(n){const t=Number(bon.target)||0;return t>0&&heads(n)>=t?(Number(bon.amt)||0):0}
 function units(n,k){return days().reduce((a,d)=>a+(Number(((sales[d]._p||{})[n]||{})[k])||0),0)}
@@ -145,16 +149,16 @@ async function importText(t){
  for(const m of Object.keys(byM)){
   const dd=m===month?sales:(((await sGet("sales/"+m))||{}).days||{});
   byM[m].forEach(x=>{const r=dd[x.d]=dd[x.d]||{};r[x.nm]=x.rm;(r._k=r._k||{})[x.nm]=x.k;(r._p=r._p||{})[x.nm]=x.p});
-  if(m===month)await saveSales();else await sSet("sales/"+m,{days:dd})}
+  if(m===month)await saveSales();else{const old=(await sGet("sales/"+m))||{};await sSet("sales/"+m,{days:dd,over:old.over||{}})}}
  return{n,bad}}
-let ydata=[];
-async function loadYear(){const y=$("yr").value||String(new Date().getFullYear());$("yst").textContent="Memuatkan…";const ms=[...Array(12)].map((_,i)=>y+"-"+String(i+1).padStart(2,"0"));try{const r=await Promise.all(ms.map(k=>k===month&&loaded?Promise.resolve({days:sales}):sGet("sales/"+k)));ydata=r.map(x=>(x&&x.days)||{});$("yst").textContent=""}catch(e){ydata=[];$("yst").textContent="Gagal memuatkan data tahun ini."}renderYear()}
+let ydata=[],yover=[];
+async function loadYear(){const y=$("yr").value||String(new Date().getFullYear());$("yst").textContent="Memuatkan…";const ms=[...Array(12)].map((_,i)=>y+"-"+String(i+1).padStart(2,"0"));try{const r=await Promise.all(ms.map(k=>k===month&&loaded?Promise.resolve({days:sales,over:over}):sGet("sales/"+k)));ydata=r.map(x=>(x&&x.days)||{});yover=r.map(x=>(x&&x.over)||{});$("yst").textContent=""}catch(e){ydata=[];$("yst").textContent="Gagal memuatkan data tahun ini."}renderYear()}
 function mstat(dd,s){let t=0,h=0;const u={};Object.values(dd).forEach(r=>{t+=Number(r[s])||0;h+=Number((r._k||{})[s])||0;PR.forEach(([k])=>{u[k]=(u[k]||0)+(Number(((r._p||{})[s]||{})[k])||0)})});return{t,h,u}}
 function renderYear(){
  const tot={},hd={},bc={},net={};STAFF.forEach(s=>{tot[s]=0;hd[s]=0;bc[s]=0;net[s]=0});let gt=0;
  let a="<thead><tr><th>Bulan</th>"+STAFF.map(s=>"<th>"+esc(s)+"</th>").join("")+"<th>Jumlah</th></tr></thead><tbody>";
- ydata.forEach((dd,i)=>{const act=Object.keys(dd).length>0;let row=0,cells="";
-  STAFF.forEach(s=>{const m=mstat(dd,s),c=cfg[s]||{};tot[s]+=m.t;hd[s]+=m.h;row+=m.t;cells+="<td>"+m.t.toFixed(2)+"</td>";
+ ydata.forEach((dd,i)=>{const ov=yover[i]||{};const act=Object.keys(dd).length>0||Object.keys(ov).length>0;let row=0,cells="";
+  STAFF.forEach(s=>{const m=mstat(dd,s),c=cfg[s]||{};if(ov[s]!==undefined&&ov[s]!==null&&ov[s]!=="")m.t=Number(ov[s])||0;tot[s]+=m.t;hd[s]+=m.h;row+=m.t;cells+="<td>"+m.t.toFixed(2)+"</td>";
    if(act){const b=Number(bon.target)>0&&m.h>=Number(bon.target)?(Number(bon.amt)||0):0;if(b)bc[s]++;const pc=PR.reduce((x,[k])=>x+(m.u[k]||0)*(Number(rates[k])||0),0);net[s]+=m.t*(Number(c.comm)||0)/100+pc+(Number(c.allow)||0)+b-(Number(c.ded)||0)}});
   gt+=row;a+="<tr><td>"+MS[i]+"</td>"+cells+"<td><b>"+row.toFixed(2)+"</b></td></tr>"});
  a+="</tbody><tfoot><tr><td>Jumlah</td>"+STAFF.map(s=>"<td>"+tot[s].toFixed(2)+"</td>").join("")+"<td>"+gt.toFixed(2)+"</td></tr></tfoot>";
@@ -171,9 +175,9 @@ function render(){
   if(!ds.length)h+="<tr><td colspan='"+(STAFF.length+3)+"' class='mut'>Belum ada jualan bulan ini.</td></tr>";
   h+="</tbody>";$("tb").innerHTML=h;
   // bulanan
-  const g=STAFF.reduce((a,s)=>a+total(s),0);$("gt").textContent=rm(g);
+  const g=STAFF.reduce((a,s)=>a+salesOf(s),0);$("gt").textContent=rm(g);
   let m="<thead><tr><th>Pekerja</th><th>Hari</th><th>Kepala</th><th>Jualan</th><th>Produk</th><th>Bonus</th></tr></thead><tbody>";
-  STAFF.forEach(s=>{const n=ds.filter(d=>Number(sales[d][s])>0).length;const t=total(s);m+="<tr><td>"+esc(s)+"</td><td>"+n+"</td><td>"+heads(s)+"</td><td>"+rm(t)+"</td><td>"+rm(prodCom(s))+"</td><td>"+(bonusOf(s)?rm(bonusOf(s)):"-")+"</td></tr>"});
+  STAFF.forEach(s=>{const n=ds.filter(d=>Number(sales[d][s])>0).length;const t=salesOf(s);m+="<tr><td>"+esc(s)+"</td><td>"+n+"</td><td>"+heads(s)+"</td><td>"+rm(t)+(hasOver(s)?"<span class='mut'> (manual)</span>":"")+"</td><td>"+rm(prodCom(s))+"</td><td>"+(bonusOf(s)?rm(bonusOf(s)):"-")+"</td></tr>"});
   m+="</tbody><tfoot><tr><td>Jumlah</td><td></td><td>"+STAFF.reduce((a,s)=>a+heads(s),0)+"</td><td>"+rm(g)+"</td><td></td><td></td></tr></tfoot>";$("mt").innerHTML=m;
   // slip
   $("delst").textContent=armed==="st"?"Pasti padam "+who+"?":"Padam "+who;
@@ -181,9 +185,11 @@ function render(){
   $("who").innerHTML=STAFF.map(s=>"<button data-w='"+esc(s)+"' class='"+(s===who?"on":"")+"'>"+esc(s)+"</button>").join("");
   const c=cfg[who];
   ["comm","allow","ded"].forEach(k=>{if(document.activeElement!==$("c_"+k))$("c_"+k).value=c[k]||""});
+  if(document.activeElement!==$("c_msale"))$("c_msale").value=hasOver(who)?over[who]:"";$("c_msale").placeholder=total(who).toFixed(2);
+  $("msnote").textContent=hasOver(who)?"Guna angka manual. Jumlah dari jualan harian: "+rm(total(who))+". Kosongkan untuk guna jumlah harian.":"Kosong = guna jumlah jualan harian ("+rm(total(who))+").";
   [["target","b_target"],["amt","b_amt"]].forEach(([k,id])=>{if(document.activeElement!==$(id))$(id).value=bon[k]||""});
   ["clay","spray","powder"].forEach(k=>{if(document.activeElement!==$("r_"+k))$("r_"+k).value=rates[k]||""});
-  const sl=total(who),hd=heads(who),bn=bonusOf(who),pc=prodCom(who),com=sl*(Number(c.comm)||0)/100,gross=com+pc+(Number(c.allow)||0)+bn,net=gross-(Number(c.ded)||0);
+  const sl=salesOf(who),hd=heads(who),bn=bonusOf(who),pc=prodCom(who),com=sl*(Number(c.comm)||0)/100,gross=com+pc+(Number(c.allow)||0)+bn,net=gross-(Number(c.ded)||0);
   const mm=month.split("-");
   $("slip").innerHTML="<img class='logo' style='height:44px;margin:0 0 8px' alt='Pablo Barbershop' src='"+$("logo").src+"'><div class='big'>Slip Gaji</div><div class='mut'>"+MS[mm[1]-1]+" "+mm[0]+"</div><div style='margin:8px 0'><b>"+esc(who)+"</b></div>"+
    "<table class='slip'><tbody>"+
@@ -225,6 +231,7 @@ function doSave(d){
 }
 ["clay","spray","powder"].forEach(k=>$("r_"+k).addEventListener("input",e=>{rates[k]=Number(e.target.value)||0;saveCfg();render()}));
 [["target","b_target"],["amt","b_amt"]].forEach(([k,id])=>$(id).addEventListener("input",e=>{bon[k]=Number(e.target.value)||0;saveCfg();render()}));
+$("c_msale").addEventListener("input",e=>{const v=e.target.value;if(v==="")delete over[who];else over[who]=Number(v)||0;saveSales();render()});
 ["comm","allow","ded"].forEach(k=>$("c_"+k).addEventListener("input",e=>{cfg[who][k]=Number(e.target.value)||0;saveCfg();render()}));
 $("mon").addEventListener("change",e=>{if(e.target.value){month=e.target.value;$("dt").value=month+"-01";load().then(fillInputs)}});
 $("dt").addEventListener("change",()=>{const m=$("dt").value.slice(0,7);if(m&&m!==month){month=m;$("mon").value=m;load().then(fillInputs)}else fillInputs()});
