@@ -176,7 +176,7 @@ async function load(){
   loaded=false;status("Memuatkan…");
   try{
     const s=await sGet("sales/"+month);sales=(s&&s.days)||{};over=(s&&s.over)||{};adv=(s&&s.adv)||{};padj=(s&&s.padj)||{};
-    if(!cfgLoaded){const c=await sGet("config/staff");if(c){if(c.bonus)bon=Object.assign(bon,c.bonus);if(c.co)co=c.co.v===2?Object.assign(co,c.co):Object.assign(co,{tel:c.co.tel||""});if(Array.isArray(c.names)&&c.names.length)STAFF=c.names.slice();STAFF.forEach(n=>{cfg[n]=Object.assign({basic:0,comm:0,allow:0,ded:0},(c.staff&&c.staff[n])||{})});if(!STAFF.includes(who))who=STAFF[0]}cfgLoaded=true}
+    if(!cfgLoaded){const c=await sGet("config/staff");if(c){if(c.bonus)bon=Object.assign(bon,c.bonus);if(c.co&&c.co.v===3)co=Object.assign(co,c.co);if(Array.isArray(c.names)&&c.names.length)STAFF=c.names.slice();STAFF.forEach(n=>{cfg[n]=Object.assign({basic:0,comm:0,allow:0,ded:0},(c.staff&&c.staff[n])||{})});if(!STAFF.includes(who))who=STAFF[0]}cfgLoaded=true}
     loaded=true;status(mode==="db"?"Data disimpan dalam talian":"Data disimpan pada peranti ini sahaja");
   }catch(e){status("Gagal memuatkan data. Cuba buka semula halaman.")}
   render();
@@ -187,7 +187,7 @@ async function saveCfg(){if(!loaded)return;try{await sSet("config/staff",{staff:
 
 function days(){return Object.keys(sales).filter(d=>d.startsWith(month)).sort()}
 function total(n){return days().reduce((a,d)=>a+(Number(sales[d][n])||0),0)}
-let over={},adv={},padj={};const CO0={v:2,name:"Pablo Barbershop",ssm:"SA0423781-H",tel:"",addr:"KB17, Jalan Cecawi 6/19A,\nKota Damansara,\n47810 Petaling Jaya, Selangor"};let co=Object.assign({},CO0);
+let over={},adv={},padj={};const CO0={v:3,name:"Pablo Barbershop",ssm:"SA0423781-H",tel:"010-382 2044",addr:"KB17, Jalan Cecawi 6/19A,\nKota Damansara,\n47810 Petaling Jaya, Selangor"};let co=Object.assign({},CO0);
 function calc(c,sl,hd,u,av){const N=v=>Number(v)||0;const basic=N(c.basic),com=sl*N(c.comm)/100,pi=PR.map(([k,l])=>({l:l,n:N(u[k]),a:N(u[k])*rates[k]})),pc=pi.reduce((a,x)=>a+x.a,0),allow=N(c.allow),bn=(N(bon.target)>0&&hd>=N(bon.target))?N(bon.amt):0;
  const gross=basic+com+pc+allow+bn,kwsp=N(c.kwsp)>0?Math.ceil(gross*N(c.kwsp)/100):0,kwspE=N(c.kwspE)>0?Math.ceil(gross*N(c.kwspE)/100):0;
  const totDed=kwsp+N(c.socso)+N(c.eis)+N(c.pcb)+N(c.ded)+av;return{basic,com,pi,pc,allow,bn,gross,kwsp,kwspE,socso:N(c.socso),eis:N(c.eis),pcb:N(c.pcb),ded:N(c.ded),av,totDed,net:gross-totDed,socsoE:N(c.socsoE),eisE:N(c.eisE)}}
