@@ -80,8 +80,8 @@ input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px rgba(212,17
    <div><label>Potongan (RM)</label><input id="c_ded" type="number" inputmode="decimal"></div>
   </div>
   <div class="g2" style="margin-top:8px"><div><label>Sasaran kepala / bulan</label><input id="b_target" type="number" inputmode="numeric"></div><div><label>Bonus sasaran (RM)</label><input id="b_amt" type="number" inputmode="decimal"></div></div>
-  <div class="grid" style="margin-top:8px"><div><label>Clay (RM/unit)</label><input id="r_clay" type="number" inputmode="decimal"></div><div><label>Hairspray (RM/unit)</label><input id="r_spray" type="number" inputmode="decimal"></div><div><label>Hairpowder (RM/unit)</label><input id="r_powder" type="number" inputmode="decimal"></div></div>
-  <div class="st">Kadar komisen produk, sasaran dan bonus sama untuk semua pekerja.</div>
+  <div style="margin-top:10px"><label>Produk dijual bulan ini</label><div id="pcount"></div></div>
+  <div class="st">Komisen produk tetap: Clay RM5, Hairspray RM5, Hairpowder RM3 seunit. Sasaran dan bonus sama untuk semua pekerja.</div>
  </div>
  <div class="card noprint"><label>Advance bulan ini</label><div class="row"><input id="adv_d" type="date" style="flex:1;min-width:130px"><input id="adv_a" type="number" inputmode="decimal" placeholder="RM" style="flex:1;min-width:90px"><button class="p" id="advadd">Tambah advance</button></div><div class="wrap" style="margin-top:8px"><table id="advt"></table></div></div>
  <div class="card" id="slip"></div>
@@ -97,7 +97,7 @@ input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px rgba(212,17
 </section>
 </main>
 <script>
-let STAFF=["Nazri","Wan","Mat"];let armed=null;let bon={target:300,amt:100};let rates={clay:5,spray:5,powder:3};const PR=[["clay","Clay"],["spray","Hairspray"],["powder","Hairpowder"]];
+let STAFF=["Nazri","Wan","Mat"];let armed=null;let bon={target:300,amt:100};const rates={clay:5,spray:5,powder:3};const PR=[["clay","Clay"],["spray","Hairspray"],["powder","Hairpowder"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const rm=n=>"RM "+(Number(n)||0).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -120,25 +120,26 @@ function status(t){$("st").textContent=t}
 async function load(){
   loaded=false;status("Memuatkan…");
   try{
-    const s=await sGet("sales/"+month);sales=(s&&s.days)||{};over=(s&&s.over)||{};adv=(s&&s.adv)||{};
-    if(!cfgLoaded){const c=await sGet("config/staff");if(c){if(c.bonus)bon=Object.assign(bon,c.bonus);if(c.rates)rates=Object.assign(rates,c.rates);if(Array.isArray(c.names)&&c.names.length)STAFF=c.names.slice();STAFF.forEach(n=>{cfg[n]=Object.assign({basic:0,comm:0,allow:0,ded:0},(c.staff&&c.staff[n])||{})});if(!STAFF.includes(who))who=STAFF[0]}cfgLoaded=true}
+    const s=await sGet("sales/"+month);sales=(s&&s.days)||{};over=(s&&s.over)||{};adv=(s&&s.adv)||{};padj=(s&&s.padj)||{};
+    if(!cfgLoaded){const c=await sGet("config/staff");if(c){if(c.bonus)bon=Object.assign(bon,c.bonus);if(Array.isArray(c.names)&&c.names.length)STAFF=c.names.slice();STAFF.forEach(n=>{cfg[n]=Object.assign({basic:0,comm:0,allow:0,ded:0},(c.staff&&c.staff[n])||{})});if(!STAFF.includes(who))who=STAFF[0]}cfgLoaded=true}
     loaded=true;status(mode==="db"?"Data disimpan dalam talian":"Data disimpan pada peranti ini sahaja");
   }catch(e){status("Gagal memuatkan data. Cuba buka semula halaman.")}
   render();
 }
 let cfgLoaded=false;
-async function saveSales(){if(!loaded)return;try{await sSet("sales/"+month,{days:sales,over:over,adv:adv});status("Disimpan")}catch(e){status("Gagal menyimpan")}}
-async function saveCfg(){if(!loaded)return;try{await sSet("config/staff",{staff:cfg,names:STAFF,bonus:bon,rates:rates})}catch(e){status("Gagal menyimpan tetapan")}}
+async function saveSales(){if(!loaded)return;try{await sSet("sales/"+month,{days:sales,over:over,adv:adv,padj:padj});status("Disimpan")}catch(e){status("Gagal menyimpan")}}
+async function saveCfg(){if(!loaded)return;try{await sSet("config/staff",{staff:cfg,names:STAFF,bonus:bon})}catch(e){status("Gagal menyimpan tetapan")}}
 
 function days(){return Object.keys(sales).filter(d=>d.startsWith(month)).sort()}
 function total(n){return days().reduce((a,d)=>a+(Number(sales[d][n])||0),0)}
-let over={},adv={};
+let over={},adv={},padj={};
 function advOf(n){return (adv[n]||[]).reduce((a,x)=>a+(Number(x.a)||0),0)}
 function hasOver(n){return over[n]!==undefined&&over[n]!==null&&over[n]!==""}
 function salesOf(n){return hasOver(n)?Number(over[n])||0:total(n)}
 function heads(n){return days().reduce((a,d)=>a+(Number((sales[d]._k||{})[n])||0),0)}
 function bonusOf(n){const t=Number(bon.target)||0;return t>0&&heads(n)>=t?(Number(bon.amt)||0):0}
-function units(n,k){return days().reduce((a,d)=>a+(Number(((sales[d]._p||{})[n]||{})[k])||0),0)}
+function dunits(n,k){return days().reduce((a,d)=>a+(Number(((sales[d]._p||{})[n]||{})[k])||0),0)}
+function units(n,k){return Math.max(0,dunits(n,k)+(Number((padj[n]||{})[k])||0))}
 function prodCom(n){return PR.reduce((a,[k])=>a+units(n,k)*(Number(rates[k])||0),0)}
 
 async function importText(t){
@@ -151,16 +152,16 @@ async function importText(t){
  for(const m of Object.keys(byM)){
   const dd=m===month?sales:(((await sGet("sales/"+m))||{}).days||{});
   byM[m].forEach(x=>{const r=dd[x.d]=dd[x.d]||{};r[x.nm]=x.rm;(r._k=r._k||{})[x.nm]=x.k;(r._p=r._p||{})[x.nm]=x.p});
-  if(m===month)await saveSales();else{const old=(await sGet("sales/"+m))||{};await sSet("sales/"+m,{days:dd,over:old.over||{},adv:old.adv||{}})}}
+  if(m===month)await saveSales();else{const old=(await sGet("sales/"+m))||{};await sSet("sales/"+m,{days:dd,over:old.over||{},adv:old.adv||{},padj:old.padj||{}})}}
  return{n,bad}}
-let ydata=[],yover=[],yadv=[];
-async function loadYear(){const y=$("yr").value||String(new Date().getFullYear());$("yst").textContent="Memuatkan…";const ms=[...Array(12)].map((_,i)=>y+"-"+String(i+1).padStart(2,"0"));try{const r=await Promise.all(ms.map(k=>k===month&&loaded?Promise.resolve({days:sales,over:over,adv:adv}):sGet("sales/"+k)));ydata=r.map(x=>(x&&x.days)||{});yover=r.map(x=>(x&&x.over)||{});yadv=r.map(x=>(x&&x.adv)||{});$("yst").textContent=""}catch(e){ydata=[];$("yst").textContent="Gagal memuatkan data tahun ini."}renderYear()}
+let ydata=[],yover=[],yadv=[],ypadj=[];
+async function loadYear(){const y=$("yr").value||String(new Date().getFullYear());$("yst").textContent="Memuatkan…";const ms=[...Array(12)].map((_,i)=>y+"-"+String(i+1).padStart(2,"0"));try{const r=await Promise.all(ms.map(k=>k===month&&loaded?Promise.resolve({days:sales,over:over,adv:adv,padj:padj}):sGet("sales/"+k)));ydata=r.map(x=>(x&&x.days)||{});yover=r.map(x=>(x&&x.over)||{});yadv=r.map(x=>(x&&x.adv)||{});ypadj=r.map(x=>(x&&x.padj)||{});$("yst").textContent=""}catch(e){ydata=[];$("yst").textContent="Gagal memuatkan data tahun ini."}renderYear()}
 function mstat(dd,s){let t=0,h=0;const u={};Object.values(dd).forEach(r=>{t+=Number(r[s])||0;h+=Number((r._k||{})[s])||0;PR.forEach(([k])=>{u[k]=(u[k]||0)+(Number(((r._p||{})[s]||{})[k])||0)})});return{t,h,u}}
 function renderYear(){
  const tot={},hd={},bc={},net={};STAFF.forEach(s=>{tot[s]=0;hd[s]=0;bc[s]=0;net[s]=0});let gt=0;
  let a="<thead><tr><th>Bulan</th>"+STAFF.map(s=>"<th>"+esc(s)+"</th>").join("")+"<th>Jumlah</th></tr></thead><tbody>";
- ydata.forEach((dd,i)=>{const ov=yover[i]||{},av=yadv[i]||{};const act=Object.keys(dd).length>0||Object.keys(ov).length>0||Object.keys(av).length>0;let row=0,cells="";
-  STAFF.forEach(s=>{const m=mstat(dd,s),c=cfg[s]||{};if(ov[s]!==undefined&&ov[s]!==null&&ov[s]!=="")m.t=Number(ov[s])||0;tot[s]+=m.t;hd[s]+=m.h;row+=m.t;cells+="<td>"+m.t.toFixed(2)+"</td>";
+ ydata.forEach((dd,i)=>{const ov=yover[i]||{},av=yadv[i]||{},pj=ypadj[i]||{};const act=Object.keys(dd).length>0||Object.keys(ov).length>0||Object.keys(av).length>0||Object.keys(pj).length>0;let row=0,cells="";
+  STAFF.forEach(s=>{const m=mstat(dd,s),c=cfg[s]||{};if(ov[s]!==undefined&&ov[s]!==null&&ov[s]!=="")m.t=Number(ov[s])||0;PR.forEach(([k])=>{m.u[k]=Math.max(0,(m.u[k]||0)+(Number((pj[s]||{})[k])||0))});tot[s]+=m.t;hd[s]+=m.h;row+=m.t;cells+="<td>"+m.t.toFixed(2)+"</td>";
    if(act){const b=Number(bon.target)>0&&m.h>=Number(bon.target)?(Number(bon.amt)||0):0;if(b)bc[s]++;const pc=PR.reduce((x,[k])=>x+(m.u[k]||0)*(Number(rates[k])||0),0);net[s]+=m.t*(Number(c.comm)||0)/100+pc+(Number(c.allow)||0)+b-(Number(c.ded)||0)-(av[s]||[]).reduce((x,y)=>x+(Number(y.a)||0),0)}});
   gt+=row;a+="<tr><td>"+MS[i]+"</td>"+cells+"<td><b>"+row.toFixed(2)+"</b></td></tr>"});
  a+="</tbody><tfoot><tr><td>Jumlah</td>"+STAFF.map(s=>"<td>"+tot[s].toFixed(2)+"</td>").join("")+"<td>"+gt.toFixed(2)+"</td></tr></tfoot>";
@@ -190,7 +191,7 @@ function render(){
   if(document.activeElement!==$("c_msale"))$("c_msale").value=hasOver(who)?over[who]:"";$("c_msale").placeholder=total(who).toFixed(2);
   $("msnote").textContent=hasOver(who)?"Guna angka manual. Jumlah dari jualan harian: "+rm(total(who))+". Kosongkan untuk guna jumlah harian.":"Kosong = guna jumlah jualan harian ("+rm(total(who))+").";
   [["target","b_target"],["amt","b_amt"]].forEach(([k,id])=>{if(document.activeElement!==$(id))$(id).value=bon[k]||""});
-  ["clay","spray","powder"].forEach(k=>{if(document.activeElement!==$("r_"+k))$("r_"+k).value=rates[k]||""});
+  $("pcount").innerHTML=PR.map(([k,l])=>{const u=units(who,k);return "<div class='row' style='justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)'><span><b>"+l+"</b> <span class='mut'>RM"+rates[k]+"/unit</span></span><span class='row' style='gap:6px;flex-wrap:nowrap'><button data-pm='"+k+"' aria-label='Kurang "+l+"' style='width:44px'>−</button><b style='min-width:34px;text-align:center'>"+u+"</b><button class='p' data-pp2='"+k+"' aria-label='Tambah "+l+"' style='width:44px'>+</button><span style='min-width:78px;text-align:right'>"+rm(u*rates[k])+"</span></span></div>"}).join("");
   const sl=salesOf(who),hd=heads(who),bn=bonusOf(who),pc=prodCom(who),com=sl*(Number(c.comm)||0)/100,gross=com+pc+(Number(c.allow)||0)+bn,av=advOf(who),net=gross-(Number(c.ded)||0)-av;
   const al=adv[who]||[];$("advt").innerHTML=al.length?"<tbody>"+al.map((x,i)=>"<tr><td>"+x.d.slice(8)+"/"+x.d.slice(5,7)+"</td><td>"+rm(x.a)+"</td><td><button class='x' data-adel='"+i+"'>"+(armed==="a"+i?"Pasti?":"Padam")+"</button></td></tr>").join("")+"</tbody><tfoot><tr><td>Jumlah</td><td>"+rm(advOf(who))+"</td><td></td></tr></tfoot>":"<tbody><tr><td class='mut'>Tiada advance untuk "+esc(who)+" bulan ini.</td></tr></tbody>";
   if(!$("adv_d").value||$("adv_d").value.slice(0,7)!==month)$("adv_d").value=(today().slice(0,7)===month?today():month+"-01");
@@ -219,6 +220,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.t){document.querySelectorAll(".tabs:not(#who) button").forEach(b=>b.classList.toggle("on",b===t));["d","m","s","y"].forEach(i=>$(i).classList.toggle("hide",i!==t.dataset.t));if(t.dataset.t==="y")loadYear()}
   else if(t.dataset.w){who=t.dataset.w;render()}
   else if(t.dataset.del){const d=t.dataset.del;if(armed!==d){armed=d;render();return}armed=null;delete sales[d];saveSales();render();fillInputs()}
+  else if(t.dataset.pm||t.dataset.pp2){const k=t.dataset.pm||t.dataset.pp2;if(t.dataset.pm&&units(who,k)<=0)return;const o=padj[who]=padj[who]||{};o[k]=(Number(o[k])||0)+(t.dataset.pm?-1:1);saveSales();render()}
   else if(t.dataset.adel!==undefined){const i=t.dataset.adel;if(armed!=="a"+i){armed="a"+i;render();return}armed=null;(adv[who]||[]).splice(Number(i),1);if(adv[who]&&!adv[who].length)delete adv[who];saveSales();render()}
   else if(t.id==="advadd"){const d=$("adv_d").value,a=Number($("adv_a").value);if(!d||!(a>0))return;if(d.slice(0,7)!==month){$("impmsg").textContent="";status("Tarikh advance mesti dalam bulan "+month);return}(adv[who]=adv[who]||[]).push({d:d,a:a});adv[who].sort((x,y)=>x.d<y.d?-1:1);$("adv_a").value="";saveSales();render()}
   else if(t.id==="addst"){const n=$("nn").value.trim().slice(0,30);if(!n||STAFF.includes(n)||n==="__proto__"||n==="_k")return;STAFF.push(n);cfg[n]={basic:0,comm:0,allow:0,ded:0};who=n;$("nn").value="";saveCfg();render();fillInputs()}
@@ -235,7 +237,6 @@ function doSave(d){
   if(!Object.keys(r).length){delete sales[d]}else sales[d]=r;
   saveSales();render();
 }
-["clay","spray","powder"].forEach(k=>$("r_"+k).addEventListener("input",e=>{rates[k]=Number(e.target.value)||0;saveCfg();render()}));
 [["target","b_target"],["amt","b_amt"]].forEach(([k,id])=>$(id).addEventListener("input",e=>{bon[k]=Number(e.target.value)||0;saveCfg();render()}));
 $("c_msale").addEventListener("input",e=>{const v=e.target.value;if(v==="")delete over[who];else over[who]=Number(v)||0;saveSales();render()});
 ["comm","allow","ded"].forEach(k=>$("c_"+k).addEventListener("input",e=>{cfg[who][k]=Number(e.target.value)||0;saveCfg();render()}));
