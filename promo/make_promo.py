@@ -5,12 +5,12 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 SRC = sys.argv[1]
 OUT = sys.argv[2]
 # ---- Teks (tukar ikut kedai) ----
-SHOP = "NAMA KEDAI"
+SHOP = "PABLO BARBERSHOP"
 TAG1 = ("GAYA KEMAS.", "GAYA PADU.")
 SERVICES = "FADE  •  TAPER  •  CROP  •  MULLET"
 SUB2 = "Potongan ikut gaya anda"
 CTA = "BOOK SEKARANG"
-CONTACT = "WhatsApp: 01X-XXX XXXX"
+CONTACT = "WhatsApp: 010-382 2044"
 
 W, H, FPS, DUR = 1080, 1920, 30, 15.0
 N = int(FPS * DUR)
