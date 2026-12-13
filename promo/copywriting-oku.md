@@ -13,7 +13,7 @@ Harga RM10 hanya terbuka untuk yang nampak promosi ini di **website kami**.
 📸 Screenshot promosi di website
 💈 Tunjuk di kaunter, dan bayar RM10 sahaja
 
-⚠️ Sah selagi promosi masih dipaparkan di website. Bila hilang dari website, harga kembali biasa.
+⏳ Sah sehingga 31 Disember 2026 SAHAJA, selagi promosi masih dipaparkan di website. Lepas tu, harga kembali biasa.
 
 🔗 pablobarbershop.com
 📅 Booking juga boleh dibuat melalui Fresha
@@ -27,7 +27,7 @@ Harga RM10 hanya terbuka untuk yang nampak promosi ini di **website kami**.
 RM10 je untuk warga OKU ✂️
 Syaratnya cuma satu: nampak promosi ni di website kami.
 👉 pablobarbershop.com
-Screenshot, tunjuk, siap. Sah selagi ada di website!
+Screenshot, tunjuk, siap. Sampai 31 Disember je!
 
 ---
 
@@ -40,7 +40,7 @@ Ia cuma ada di website kami.
 Kalau anda, keluarga atau kawan anda ialah warga OKU, harga ini memang untuk anda.
 👉 Tengok sendiri: pablobarbershop.com
 
-(Psst… jangan tunggu lama. Sah selagi masih ada di website 😉)
+(Psst… jangan tunggu lama. Sampai 31 Disember 2026 je 😉)
 
 ---
 
@@ -51,6 +51,7 @@ Tag atau share dengan dia sekarang 👇
 
 Pablo Barbershop ada **harga khas RM10 sahaja** untuk warga OKU.
 Cara dapat: buka pablobarbershop.com → screenshot promosi → tunjuk di kedai.
+Sah sehingga 31 Disember 2026 sahaja ⏳
 
 Satu share, satu potongan rambut yang lebih kemas untuk orang yang anda sayang ❤️
 
@@ -65,7 +66,7 @@ Kami ada promosi istimewa untuk warga OKU: gunting rambut RM10 sahaja.
 Untuk dapatkan harga ini, buka website kami dan tunjuk / screenshot promosi tersebut di kaunter:
 👉 pablobarbershop.com
 
-Promosi sah selagi masih dipaparkan di website. Boleh kongsikan kepada keluarga dan kawan yang memerlukan. Terima kasih! 🙏
+Promosi sah sehingga 31 Disember 2026 sahaja, selagi masih dipaparkan di website. Boleh kongsikan kepada keluarga dan kawan yang memerlukan. Terima kasih! 🙏
 
 ---
 
@@ -75,3 +76,4 @@ Promosi sah selagi masih dipaparkan di website. Boleh kongsikan kepada keluarga 
 - "Harga Rahsia Pablo: Hanya Untuk Yang Buka Website"
 - "Kemas Untuk Semua. RM10 Untuk Warga OKU."
 - "Screenshot Ini. Jimat Terus di Kaunter."
+- "RM10 Untuk Warga OKU. Sampai Hujung Disember Je!"
