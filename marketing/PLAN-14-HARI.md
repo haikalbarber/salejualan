@@ -2,7 +2,7 @@
 **14 – 27 Disember 2026** · 1 video sehari · saiz 1080×1920 (Reels / TikTok / Story / WhatsApp Status)
 
 ## Cara guna
-1. Setiap hari, ambil video hari itu dari folder `video/` (contoh `hari-01-kenali-pablo.mp4`).
+1. Setiap hari, ambil video yang namanya ada hari & tarikh itu dari folder `video/` (contoh `01-ISNIN-14DIS-kenali-pablo.mp4`).
 2. **Post utama pukul 8:30 malam** di IG Reels + TikTok + FB Reels (waktu paling ramai online).
 3. **Esok pagi pukul 11:00**, kongsi semula video yang sama ke IG Story + WhatsApp Status (sebelum kedai buka 12 tengah hari).
 4. Salin caption di bawah. Tambah lagu trending dalam IG/TikTok jika mahu (video dah ada sound effect sendiri).
@@ -15,22 +15,22 @@ Hashtag tetap (tampal hujung setiap caption):
 
 ## Jadual
 
-| Hari | Tarikh | Video | Tujuan |
-|---|---|---|---|
-| 1 | Isn 14 Dis | Kenali Pablo | Kenalkan kedai, sejak 2017 |
-| 2 | Sel 15 Dis | Promosi Rahsia | Buat orang buka website |
-| 3 | Rab 16 Dis | Senarai Harga | Jawab soalan "berapa?" |
-| 4 | Kha 17 Dis | Gaya Trending #1 | Inspirasi gaya, ke website |
-| 5 | Jum 18 Dis | Promo OKU RM10 | Promosi aktif |
-| 6 | Sab 19 Dis | Tour Kedai | Bina kepercayaan |
-| 7 | Ahd 20 Dis | Walk-in Hujung Minggu | Tarik pelanggan hari itu juga |
-| 8 | Isn 21 Dis | Back to School ⚠️ | **Promosi baru** |
-| 9 | Sel 22 Dis | Cara Booking | Kurangkan tunggu, tambah booking |
-| 10 | Rab 23 Dis | Bawa Kawan ⚠️ | **Promosi baru** |
-| 11 | Kha 24 Dis | Kisah Kami | Emosi & kesetiaan |
-| 12 | Jum 25 Dis | Look Tahun Baru ⚠️ | **Promosi baru** (warna) |
-| 13 | Sab 26 Dis | Gaya Trending #2 | Inspirasi gaya |
-| 14 | Ahd 27 Dis | Last Call | Desakan sebelum 31 Dis |
+| Hari | Tarikh | Video | Fail | Tujuan |
+|---|---|---|---|---|
+| 1 | Isn 14 Dis | Kenali Pablo | `01-ISNIN-14DIS-kenali-pablo.mp4` | Kenalkan kedai, sejak 2017 |
+| 2 | Sel 15 Dis | Promosi Rahsia | `02-SELASA-15DIS-promosi-rahsia.mp4` | Buat orang buka website |
+| 3 | Rab 16 Dis | Senarai Harga | `03-RABU-16DIS-senarai-harga.mp4` | Jawab soalan "berapa?" |
+| 4 | Kha 17 Dis | Gaya Trending #1 | `04-KHAMIS-17DIS-gaya-trending-1.mp4` | Inspirasi gaya, ke website |
+| 5 | Jum 18 Dis | Promo OKU RM10 | `05-JUMAAT-18DIS-promo-oku-rm10.mp4` | Promosi aktif |
+| 6 | Sab 19 Dis | Tour Kedai | `06-SABTU-19DIS-tour-kedai.mp4` | Bina kepercayaan |
+| 7 | Ahd 20 Dis | Walk-in Hujung Minggu | `07-AHAD-20DIS-walk-in-hujung-minggu.mp4` | Tarik pelanggan hari itu juga |
+| 8 | Isn 21 Dis | Back to School ⚠️ | `08-ISNIN-21DIS-back-to-school.mp4` | **Promosi baru** |
+| 9 | Sel 22 Dis | Cara Booking | `09-SELASA-22DIS-cara-booking.mp4` | Kurangkan tunggu, tambah booking |
+| 10 | Rab 23 Dis | Bawa Kawan ⚠️ | `10-RABU-23DIS-bawa-kawan.mp4` | **Promosi baru** |
+| 11 | Kha 24 Dis | Kisah Kami | `11-KHAMIS-24DIS-kisah-kami.mp4` | Emosi & kesetiaan |
+| 12 | Jum 25 Dis | Look Tahun Baru ⚠️ | `12-JUMAAT-25DIS-look-tahun-baru.mp4` | **Promosi baru** (warna) |
+| 13 | Sab 26 Dis | Gaya Trending #2 | `13-SABTU-26DIS-gaya-trending-2.mp4` | Inspirasi gaya |
+| 14 | Ahd 27 Dis | Last Call | `14-AHAD-27DIS-last-call.mp4` | Desakan sebelum 31 Dis |
 
 ⚠️ = video ini menyebut promosi yang **belum wujud**. Sahkan promosi tersebut (lihat bahagian bawah) sebelum post, atau beritahu Claude untuk tukar video itu.
 
